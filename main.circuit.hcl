@@ -13,6 +13,12 @@ data "conn3x_host" "facts" {
   }
 
   lifecycle {
+    # The branches below know only Debian and Red Hat, so stop the rest here.
+    postcondition {
+      condition     = contains(["debian", "redhat"], self.os_family)
+      error_message = "Host ${each.key} runs ${self.os_id}, from the ${self.os_family} family. This circuit supports the Debian and Red Hat families."
+    }
+
     postcondition {
       condition     = contains(keys(var.checksums), self.arch)
       error_message = "Host ${each.key} is ${self.arch}. The circuit has runner builds for ${join(" and ", keys(var.checksums))}."
